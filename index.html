@@ -162,6 +162,25 @@ async function carregar(){
   renderizar(data);
 }
 
+// Algumas publicações chegam em HTML. Convertemos para texto puro:
+// o DOMParser só lê a estrutura (não executa scripts nem carrega nada),
+// e o resultado é exibido com textContent.
+function textoLegivel(bruto){
+  if (!bruto) return "(sem texto)";
+  if (!/<\/?[a-z][\s\S]*?>/i.test(bruto)) return bruto;
+  const comQuebras = bruto
+    .replace(/<\s*br\s*\/?>/gi, "\n")
+    .replace(/<\/\s*(p|div|section|tr|h[1-6]|li|table|header)\s*>/gi, "\n")
+    .replace(/<\/\s*td\s*>/gi, " ");
+  const doc = new DOMParser().parseFromString(comQuebras, "text/html");
+  doc.querySelectorAll("style, script, head").forEach(n => n.remove());
+  return (doc.body.textContent || "")
+    .replace(/[ \t\u00a0]+/g, " ")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim() || "(sem texto)";
+}
+
 const ROTULO = { 1: "Confirmada · OAB", 2: "Confirmada · processo ativo", 3: "Revisar" };
 
 // Monta tudo com textContent: nenhum texto vindo da API é interpretado como HTML.
@@ -198,7 +217,7 @@ function renderizar(itens){
       b.addEventListener("click", () => atualizarStatus(it.id, st));
       acoes.append(b);
     }
-    card.append(topo, el("div", "texto", it.texto || "(sem texto)"), acoes);
+    card.append(topo, el("div", "texto", textoLegivel(it.texto)), acoes);
     lista.append(card);
   }
 }
