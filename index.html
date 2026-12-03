@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Diário de Intimações</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --paper:#F5F2EA; --paper-dim:#EDE9DD; --ink:#1B2430; --ink-soft:#4A5566;
+    --rule:#C9C0A8; --ok:#3F6B4A; --ok-bg:#E6ECE3; --alert:#8C3B3B; --alert-bg:#F3E4E1;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;line-height:1.5;}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px;}
+  .masthead{padding:44px 0 18px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;}
+  .masthead h1{font-family:'Source Serif 4',serif;font-weight:600;font-size:2rem;margin:0;}
+  .masthead p{margin:4px 0 0;color:var(--ink-soft);font-size:.92rem;}
+  .btn{font:inherit;font-size:.85rem;padding:7px 14px;background:transparent;border:1px solid var(--rule);border-radius:2px;cursor:pointer;color:var(--ink);}
+  .btn:hover{border-color:var(--ink);}
+  .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .login{max-width:360px;margin:60px auto;display:flex;flex-direction:column;gap:12px;}
+  .login label{font-size:.85rem;color:var(--ink-soft);}
+  .login input{font:inherit;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:#fff;width:100%;}
+  .msg{font-size:.88rem;padding:10px 12px;border-radius:2px;display:none;}
+  .msg.show{display:block;}
+  .msg.erro{background:var(--alert-bg);color:var(--alert);}
+  .toolbar{margin:20px 0 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;}
+  .tabs{display:flex;gap:4px;}
+  .tab.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .contagem{font-size:.85rem;color:var(--ink-soft);margin:12px 0 16px;}
+  .item{border-bottom:1px solid var(--rule);padding:16px 0;}
+  .item-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;cursor:pointer;}
+  .meta{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;}
+  .selo{font-size:.7rem;padding:2px 8px;border-radius:2px;font-weight:500;white-space:nowrap;}
+  .selo.c1,.selo.c2{background:var(--ok-bg);color:var(--ok);}
+  .selo.c3{background:var(--alert-bg);color:var(--alert);}
+  .proc{font-family:'JetBrains Mono',monospace;font-size:.85rem;}
+  .soft{font-size:.82rem;color:var(--ink-soft);white-space:nowrap;}
+  .texto{margin-top:10px;font-size:.92rem;white-space:pre-wrap;display:none;}
+  .acoes{margin-top:10px;display:none;gap:8px;}
+  .aberto .texto{display:block;} .aberto .acoes{display:flex;}
+  .vazio{color:var(--ink-soft);padding:40px 0;text-align:center;}
+  .aviso{font-size:.78rem;color:var(--ink-soft);margin:40px 0;}
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <div>
+      <h1>Diário de Intimações</h1>
+      <p>Captura via DJEN, separada por nível de confiança.</p>
+    </div>
+    <button id="btnSair" class="btn" hidden>Sair</button>
+  </div>
+
+  <!-- Tela de login -->
+  <form id="telaLogin" class="login" hidden>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">Entrar</button>
+    <div id="msgLogin" class="msg erro"></div>
+  </form>
+
+  <!-- Painel -->
+  <div id="telaPainel" hidden>
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="btn tab active" data-status="novo">Novas</button>
+        <button class="btn tab" data-status="lido">Lidas</button>
+        <button class="btn tab" data-status="arquivado">Arquivadas</button>
+      </div>
+      <button id="btnRecarregar" class="btn">Recarregar</button>
+    </div>
+    <div id="msgPainel" class="msg erro"></div>
+    <div id="contagem" class="contagem"></div>
+    <div id="lista"></div>
+    <p class="aviso">Ferramenta de apoio. Não substitui a consulta oficial ao DJEN.</p>
+  </div>
+</div>
+
+<script>
+// ---- CONFIGURAÇÃO (chave pública: pode ficar aqui, os dados são protegidos pelo login) ----
+const SUPABASE_URL = "https://nxoalbsureuhuburyrsv.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_s6wxwjzixMmhjGCXMED1mA_-GSNEAna";
+// -----------------------------------------------------------------------------------------
+
+if (typeof supabase === "undefined") {
+  alert("Não foi possível carregar a biblioteca do Supabase. Verifique a internet ou se algum bloqueador de anúncios está bloqueando cdn.jsdelivr.net.");
+}
+// Aberto como arquivo (file://), o navegador não oferece a trava entre abas
+// que a biblioteca usa no login, e ela ficaria esperando para sempre.
+// Esta opção roda o login direto, sem a trava.
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { lock: async (_nome, _espera, fn) => await fn() },
+});
+let statusAtual = "novo";
+const $ = (id) => document.getElementById(id);
+
+function mostrarMsg(el, texto){ el.textContent = texto; el.classList.toggle("show", !!texto); }
+
+async function iniciar(){
+  const { data } = await sb.auth.getSession();
+  if (data.session) abrirPainel(); else abrirLogin();
+}
+
+function abrirLogin(){
+  $("telaLogin").hidden = false; $("telaPainel").hidden = true; $("btnSair").hidden = true;
+}
+
+function abrirPainel(){
+  $("telaLogin").hidden = true; $("telaPainel").hidden = false; $("btnSair").hidden = false;
+  carregar();
+}
+
+$("telaLogin").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  mostrarMsg($("msgLogin"), "Entrando...");
+  let error;
+  try {
+    const tempo = new Promise((_, rej) => setTimeout(() => rej(new Error("o servidor não respondeu em 15 segundos")), 15000));
+    ({ error } = await Promise.race([
+      sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("senha").value }),
+      tempo,
+    ]));
+  } catch (ex) {
+    error = { message: ex.message };
+  }
+  if (error) {
+    const motivo = {
+      invalid_credentials: "E-mail ou senha não conferem.",
+      email_not_confirmed: "Conta ainda não confirmada.",
+    }[error.code] || error.message;
+    mostrarMsg($("msgLogin"), "Não foi possível entrar: " + motivo);
+  }
+  else { $("senha").value = ""; abrirPainel(); }
+});
+
+$("btnSair").addEventListener("click", async () => { await sb.auth.signOut(); abrirLogin(); });
+$("btnRecarregar").addEventListener("click", carregar);
+
+document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  statusAtual = btn.dataset.status;
+  carregar();
+}));
+
+async function carregar(){
+  mostrarMsg($("msgPainel"), "");
+  const { data, error } = await sb
+    .from("comunicacoes")
+    .select("id, numero_processo, tribunal, orgao, texto, data_disponibilizacao, camada")
+    .eq("status", statusAtual)
+    .order("camada", { ascending: true })
+    .order("data_disponibilizacao", { ascending: false });
+  if (error){ mostrarMsg($("msgPainel"), "Erro ao carregar: " + error.message); return; }
+  renderizar(data);
+}
+
+const ROTULO = { 1: "Confirmada · OAB", 2: "Confirmada · processo ativo", 3: "Revisar" };
+
+// Monta tudo com textContent: nenhum texto vindo da API é interpretado como HTML.
+function el(tag, cls, texto){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+
+function renderizar(itens){
+  const lista = $("lista");
+  lista.replaceChildren();
+  $("contagem").textContent = `${itens.length} publicação(ões)`;
+  if (!itens.length){ lista.append(el("p", "vazio", "Nada por aqui.")); return; }
+
+  for (const it of itens){
+    const card = el("div", "item");
+    const topo = el("div", "item-top");
+    const meta = el("div", "meta");
+    meta.append(
+      el("span", `selo c${it.camada}`, ROTULO[it.camada] || "?"),
+      el("span", "proc", it.numero_processo || "sem número"),
+      el("span", "soft", [it.tribunal, it.orgao].filter(Boolean).join(" · "))
+    );
+    topo.append(meta, el("span", "soft", it.data_disponibilizacao || ""));
+    topo.addEventListener("click", () => card.classList.toggle("aberto"));
+
+    const acoes = el("div", "acoes");
+    const opcoes = [["lido","Marcar como lida"],["arquivado","Arquivar"],["novo","Voltar para novas"]];
+    for (const [st, rot] of opcoes){
+      if (st === statusAtual) continue;
+      const b = el("button", "btn", rot);
+      b.addEventListener("click", () => atualizarStatus(it.id, st));
+      acoes.append(b);
+    }
+    card.append(topo, el("div", "texto", it.texto || "(sem texto)"), acoes);
+    lista.append(card);
+  }
+}
+
+async function atualizarStatus(id, novoStatus){
+  const { error } = await sb.from("comunicacoes").update({ status: novoStatus }).eq("id", id);
+  if (error) mostrarMsg($("msgPainel"), "Erro ao atualizar: " + error.message);
+  else carregar();
+}
+
+iniciar();
+</script>
+</body>
+</html>
