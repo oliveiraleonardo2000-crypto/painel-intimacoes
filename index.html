@@ -3,84 +3,160 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Diário de Intimações</title>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#F4F3F8" />
+<title>Intimações · escritório</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+  /* ===== Identidade visual v2 (reaproveitar no app da Fase 2) ===== */
   :root{
-    --paper:#F5F2EA; --paper-dim:#EDE9DD; --ink:#1B2430; --ink-soft:#4A5566;
-    --rule:#C9C0A8; --ok:#3F6B4A; --ok-bg:#E6ECE3; --alert:#8C3B3B; --alert-bg:#F3E4E1;
+    /* fontes */
+    --fonte: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --fonte-mono: 'JetBrains Mono', ui-monospace, monospace;
+    /* superfícies */
+    --fundo: #F4F3F8;          /* lavanda */
+    --superficie: #FFFFFF;
+    --superficie-2: #FAF9FC;   /* cartão dentro de cartão */
+    --borda: #EEEDF3;
+    --borda-forte: #DAD7E5;
+    /* texto */
+    --tinta: #16141F;
+    --tinta-2: #3A3648;
+    --tinta-suave: #6E6A80;
+    --tinta-apagada: #B9B5C9;
+    /* marca */
+    --marca: #4B2BD6;          /* violeta-índigo */
+    --marca-escura: #2E1A8F;
+    --marca-clara: #F0ECFF;
+    --marca-clara-2: #E7E2FF;
+    --marca-acento: #7CF2B4;
+    /* semáforo */
+    --verde: #16A35F;   --verde-fundo: #EAFBF2;   --verde-texto: #11643C;
+    --amarelo: #F2A516; --amarelo-fundo: #FFF5DC; --amarelo-texto: #7A4F00;
+    --vermelho: #E5484D; --vermelho-fundo: #FDECEC; --vermelho-texto: #9B1C20;
+    /* forma */
+    --raio-pilula: 999px;
+    --raio-g: 28px; --raio-m: 22px; --raio-p: 16px;
+    --sombra: 0 1px 2px rgba(22,20,31,.04), 0 12px 40px rgba(22,20,31,.06);
   }
   *{box-sizing:border-box;}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;line-height:1.5;}
-  .wrap{max-width:760px;margin:0 auto;padding:0 20px;}
-  .masthead{padding:44px 0 18px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;}
-  .masthead h1{font-family:'Source Serif 4',serif;font-weight:600;font-size:2rem;margin:0;}
-  .masthead p{margin:4px 0 0;color:var(--ink-soft);font-size:.92rem;}
-  .btn{font:inherit;font-size:.85rem;padding:7px 14px;background:transparent;border:1px solid var(--rule);border-radius:2px;cursor:pointer;color:var(--ink);}
-  .btn:hover{border-color:var(--ink);}
-  .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);}
-  .login{max-width:360px;margin:60px auto;display:flex;flex-direction:column;gap:12px;}
-  .login label{font-size:.85rem;color:var(--ink-soft);}
-  .login input{font:inherit;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:#fff;width:100%;}
-  .msg{font-size:.88rem;padding:10px 12px;border-radius:2px;display:none;}
+  body{margin:0;background:var(--fundo);color:var(--tinta);font-family:var(--fonte);line-height:1.5;-webkit-font-smoothing:antialiased;}
+  button{font:inherit;}
+  .wrap{max-width:920px;margin:0 auto;padding:20px 20px 48px;}
+  .topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px 20px;}
+  .marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em;}
+  .marca-icone{width:36px;height:36px;border-radius:12px;background:var(--marca);display:flex;align-items:center;justify-content:center;flex:none;}
+  .folha{background:var(--superficie);border-radius:var(--raio-g);padding:36px 40px;box-shadow:var(--sombra);}
+  h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.15;}
+  .btn{height:44px;padding:0 18px;border-radius:var(--raio-pilula);border:1px solid var(--borda-forte);background:var(--superficie);color:var(--tinta);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;}
+  .btn:hover{border-color:var(--tinta-suave);}
+  .btn:focus-visible,.tab:focus-visible,input:focus-visible{outline:3px solid var(--marca-clara-2);outline-offset:2px;}
+  .btn.primary{background:var(--marca);border-color:var(--marca);color:#fff;font-weight:700;}
+  .btn.primary:hover{background:var(--marca-escura);}
+  .btn.ghost{border-style:dashed;color:var(--tinta-suave);background:transparent;}
+  .btn.peq{height:40px;padding:0 16px;font-size:13px;}
+  .login{max-width:380px;margin:24px auto 0;display:flex;flex-direction:column;gap:10px;}
+  .login p{margin:0 0 12px;color:var(--tinta-suave);}
+  .login label{font-size:13px;font-weight:600;color:var(--tinta-2);margin-top:6px;}
+  .login input{font:inherit;font-size:15px;height:48px;padding:0 18px;border:1px solid var(--borda);border-radius:var(--raio-pilula);background:var(--fundo);width:100%;color:var(--tinta);}
+  .login .btn{margin-top:12px;height:48px;}
+  .msg{font-size:14px;padding:12px 16px;border-radius:var(--raio-p);display:none;font-weight:500;}
   .msg.show{display:block;}
-  .msg.erro{background:var(--alert-bg);color:var(--alert);}
-  .toolbar{margin:20px 0 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;}
-  .tabs{display:flex;gap:4px;}
-  .tab.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
-  .contagem{font-size:.85rem;color:var(--ink-soft);margin:12px 0 16px;}
-  .item{border-bottom:1px solid var(--rule);padding:16px 0;}
-  .item-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;cursor:pointer;}
-  .meta{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;}
-  .selo{font-size:.7rem;padding:2px 8px;border-radius:2px;font-weight:500;white-space:nowrap;}
-  .selo.c1,.selo.c2{background:var(--ok-bg);color:var(--ok);}
-  .selo.c3{background:var(--alert-bg);color:var(--alert);}
-  .proc{font-family:'JetBrains Mono',monospace;font-size:.85rem;}
-  .soft{font-size:.82rem;color:var(--ink-soft);white-space:nowrap;}
-  .texto{margin-top:10px;font-size:.92rem;white-space:pre-wrap;display:none;}
-  .acoes{margin-top:10px;display:none;gap:8px;}
-  .aberto .texto{display:block;} .aberto .acoes{display:flex;}
-  .vazio{color:var(--ink-soft);padding:40px 0;text-align:center;}
-  .aviso{font-size:.78rem;color:var(--ink-soft);margin:40px 0;}
+  .msg.erro{background:var(--vermelho-fundo);color:var(--vermelho-texto);}
+  .cab{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+  .captura{display:flex;align-items:center;gap:12px;border-radius:var(--raio-p);padding:14px 18px;font-size:14px;font-weight:600;margin:20px 0 0;background:var(--fundo);color:var(--tinta-suave);}
+  .captura .ponto{width:10px;height:10px;border-radius:99px;background:var(--tinta-apagada);flex:none;}
+  .captura.ok{background:var(--verde-fundo);color:var(--verde-texto);} .captura.ok .ponto{background:var(--verde);}
+  .captura.atencao{background:var(--amarelo-fundo);color:var(--amarelo-texto);} .captura.atencao .ponto{background:var(--amarelo);}
+  .captura.falha{background:var(--vermelho-fundo);color:var(--vermelho-texto);} .captura.falha .ponto{background:var(--vermelho);}
+  .toolbar{margin:20px 0 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;}
+  .tabs{display:flex;gap:8px;overflow-x:auto;}
+  .tab{height:44px;padding:0 18px;border-radius:var(--raio-pilula);border:0;background:var(--fundo);color:var(--tinta);font-weight:600;font-size:14px;cursor:pointer;flex:none;}
+  .tab.active{background:var(--tinta);color:#fff;font-weight:700;}
+  .contagem{font-size:13px;color:var(--tinta-suave);font-weight:600;margin:18px 4px 12px;}
+  #lista{display:flex;flex-direction:column;gap:12px;}
+  .item{border-radius:var(--raio-m);background:var(--superficie-2);border:1px solid var(--borda);padding:20px 22px;display:flex;flex-direction:column;gap:8px;}
+  .linha{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .etiqueta{font-size:12px;font-weight:800;background:var(--marca-clara);color:var(--marca);border-radius:var(--raio-pilula);padding:4px 10px;white-space:nowrap;}
+  .selo{font-size:12px;font-weight:700;border-radius:var(--raio-pilula);padding:4px 10px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;}
+  .selo::before{content:"";width:8px;height:8px;border-radius:99px;background:currentColor;}
+  .selo.c1,.selo.c2{background:var(--verde-fundo);color:var(--verde-texto);}
+  .selo.c3{background:var(--amarelo-fundo);color:var(--amarelo-texto);}
+  .quando{margin-left:auto;font-size:13px;color:var(--tinta-suave);font-weight:600;white-space:nowrap;}
+  .proc{font-family:var(--fonte-mono);font-size:13px;color:var(--tinta-2);word-break:break-all;}
+  .orgao{font-size:16px;font-weight:700;letter-spacing:-.01em;}
+  .texto{margin:0;font-size:14px;line-height:1.6;color:var(--tinta-2);white-space:pre-wrap;overflow-wrap:anywhere;}
+  .item:not(.aberto) .texto{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+  .vazio{color:var(--tinta-suave);padding:48px 0;text-align:center;font-weight:500;}
+  .aviso{font-size:12px;color:var(--tinta-suave);margin:24px 4px 0;}
   [hidden]{display:none !important;}
+
+  /* ===== Celular ===== */
+  @media (max-width: 640px){
+    .wrap{padding:16px 14px 32px;}
+    .topo{padding:4px 4px 12px;}
+    .marca{font-size:17px;} .marca-icone{width:32px;height:32px;border-radius:11px;}
+    .folha{background:transparent;box-shadow:none;padding:0;border-radius:0;}
+    h1{font-size:28px;padding:0 4px;}
+    .captura{font-size:13px;padding:12px 14px;margin-top:14px;}
+    .toolbar{margin-top:14px;flex-wrap:nowrap;}
+    .tabs{flex:1;min-width:0;}
+    .tab{height:40px;padding:0 16px;font-size:13px;background:var(--superficie);}
+    .tab.active{background:var(--tinta);}
+    #btnRecarregar{height:40px;width:40px;padding:0;font-size:0;flex:none;}
+    #btnRecarregar::before{content:"↻";font-size:18px;}
+    .item{background:var(--superficie);border:0;border-radius:20px;padding:16px;}
+    .orgao{font-size:15px;}
+    .acoes .btn{flex:1;height:44px;}
+    .login{margin-top:12px;}
+    .folha.so-login{background:var(--superficie);padding:28px 22px;border-radius:24px;}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="masthead">
-    <div>
-      <h1>Diário de Intimações</h1>
-      <p>Captura via DJEN, separada por nível de confiança.</p>
+  <header class="topo">
+    <div class="marca">
+      <div class="marca-icone"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="5" cy="9" r="3" fill="#7CF2B4"/><circle cx="13" cy="9" r="3" fill="#FFFFFF" opacity=".55"/></svg></div>
+      escritório
     </div>
-    <button id="btnSair" class="btn" hidden>Sair</button>
-  </div>
+    <button id="btnSair" class="btn peq" hidden>Sair</button>
+  </header>
 
+  <main id="folha" class="folha">
   <!-- Tela de login -->
   <form id="telaLogin" class="login" hidden>
+    <h1>Entrar</h1>
+    <p>Intimações capturadas do DJEN.</p>
     <label for="email">E-mail</label>
     <input id="email" type="email" autocomplete="username" required>
     <label for="senha">Senha</label>
     <input id="senha" type="password" autocomplete="current-password" required>
     <button class="btn primary" type="submit">Entrar</button>
-    <div id="msgLogin" class="msg erro"></div>
+    <div id="msgLogin" class="msg erro" role="status"></div>
   </form>
 
   <!-- Painel -->
   <div id="telaPainel" hidden>
+    <div class="cab"><h1>Intimações</h1></div>
+    <div id="captura" class="captura" role="status"><span class="ponto"></span><span id="capturaTexto">Conferindo a captura…</span></div>
     <div class="toolbar">
-      <div class="tabs">
-        <button class="btn tab active" data-status="novo">Novas</button>
-        <button class="btn tab" data-status="lido">Lidas</button>
-        <button class="btn tab" data-status="arquivado">Arquivadas</button>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-status="novo">Novas</button>
+        <button class="tab" data-status="lido">Lidas</button>
+        <button class="tab" data-status="arquivado">Arquivadas</button>
       </div>
-      <button id="btnRecarregar" class="btn">Recarregar</button>
+      <button id="btnRecarregar" class="btn peq" aria-label="Recarregar">Recarregar</button>
     </div>
-    <div id="msgPainel" class="msg erro"></div>
+    <div id="msgPainel" class="msg erro" role="status"></div>
     <div id="contagem" class="contagem"></div>
     <div id="lista"></div>
     <p class="aviso">Ferramenta de apoio. Não substitui a consulta oficial ao DJEN.</p>
   </div>
+  </main>
 </div>
 
 <script>
@@ -109,10 +185,12 @@ async function iniciar(){
 }
 
 function abrirLogin(){
+  $("folha").classList.add("so-login");
   $("telaLogin").hidden = false; $("telaPainel").hidden = true; $("btnSair").hidden = true;
 }
 
 function abrirPainel(){
+  $("folha").classList.remove("so-login");
   $("telaLogin").hidden = true; $("telaPainel").hidden = false; $("btnSair").hidden = false;
   carregar();
 }
@@ -152,6 +230,8 @@ document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", (
 
 async function carregar(){
   mostrarMsg($("msgPainel"), "");
+  carregarCaptura();
+  contarNovas();
   const { data, error } = await sb
     .from("comunicacoes")
     .select("id, numero_processo, tribunal, orgao, texto, data_disponibilizacao, camada")
@@ -194,32 +274,113 @@ function el(tag, cls, texto){
 function renderizar(itens){
   const lista = $("lista");
   lista.replaceChildren();
-  $("contagem").textContent = `${itens.length} publicação(ões)`;
+  $("contagem").textContent = itens.length === 1 ? "1 publicação" : `${itens.length} publicações`;
   if (!itens.length){ lista.append(el("p", "vazio", "Nada por aqui.")); return; }
 
   for (const it of itens){
-    const card = el("div", "item");
-    const topo = el("div", "item-top");
-    const meta = el("div", "meta");
-    meta.append(
+    const card = el("article", "item");
+    const linha = el("div", "linha");
+    if (it.tribunal) linha.append(el("span", "etiqueta", it.tribunal));
+    linha.append(
       el("span", `selo c${it.camada}`, ROTULO[it.camada] || "?"),
-      el("span", "proc", it.numero_processo || "sem número"),
-      el("span", "soft", [it.tribunal, it.orgao].filter(Boolean).join(" · "))
+      el("span", "quando", dataCurta(it.data_disponibilizacao))
     );
-    topo.append(meta, el("span", "soft", it.data_disponibilizacao || ""));
-    topo.addEventListener("click", () => card.classList.toggle("aberto"));
+    const texto = el("p", "texto", textoLegivel(it.texto));
 
     const acoes = el("div", "acoes");
+    const ler = el("button", "btn primary peq", "Ler inteiro");
+    ler.addEventListener("click", () => {
+      const aberto = card.classList.toggle("aberto");
+      ler.textContent = aberto ? "Recolher" : "Ler inteiro";
+    });
+    acoes.append(ler);
     const opcoes = [["lido","Marcar como lida"],["arquivado","Arquivar"],["novo","Voltar para novas"]];
     for (const [st, rot] of opcoes){
       if (st === statusAtual) continue;
-      const b = el("button", "btn", rot);
+      const b = el("button", "btn peq", rot);
       b.addEventListener("click", () => atualizarStatus(it.id, st));
       acoes.append(b);
     }
-    card.append(topo, el("div", "texto", textoLegivel(it.texto)), acoes);
+    card.append(
+      linha,
+      el("div", "orgao", it.orgao || "Órgão não informado"),
+      el("span", "proc", it.numero_processo || "sem número"),
+      texto, acoes
+    );
     lista.append(card);
   }
+}
+
+// "2026-12-04" -> "4 dez" (e "hoje"/"ontem")
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+function dataCurta(iso){
+  if (!iso) return "";
+  const [a, m, d] = String(iso).slice(0, 10).split("-").map(Number);
+  if (!a || !m || !d) return String(iso);
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const dias = Math.round((hoje - new Date(a, m - 1, d)) / 86400000);
+  if (dias === 0) return "hoje";
+  if (dias === 1) return "ontem";
+  return `${d} ${MESES[m - 1]}` + (a !== hoje.getFullYear() ? ` ${a}` : "");
+}
+
+async function contarNovas(){
+  const { count, error } = await sb.from("comunicacoes")
+    .select("id", { count: "exact", head: true }).eq("status", "novo");
+  const aba = document.querySelector('.tab[data-status="novo"]');
+  aba.textContent = (!error && count) ? `Novas · ${count}` : "Novas";
+}
+
+// ---- Indicador "captura em dia" (lê o diário execucoes_captura, v0.2.0) ----
+const HORARIOS = [[8,7],[13,7],[18,7]];   // Brasília, seg–sex
+function horaBrasilia(d){
+  return d.toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+}
+function diaBrasilia(d){
+  return d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "numeric", month: "short" }).replace(".", "");
+}
+// Último horário de captura que já deveria ter terminado (com 50 min de folga).
+function ultimoHorarioEsperado(agora){
+  const BR = -3 * 3600000;   // Brasília sem horário de verão
+  for (let dia = 0; dia < 8; dia++){
+    const base = new Date(agora.getTime() + BR); base.setUTCDate(base.getUTCDate() - dia);
+    const sem = base.getUTCDay();
+    if (sem === 0 || sem === 6) continue;
+    for (const [h, m] of [...HORARIOS].reverse()){
+      const t = Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), h, m) - BR;
+      if (t + 50 * 60000 <= agora.getTime()) return new Date(t);
+    }
+  }
+  return null;
+}
+function mostrarCaptura(classe, texto){
+  $("captura").className = "captura " + classe;
+  $("capturaTexto").textContent = texto;
+}
+async function carregarCaptura(){
+  const { data, error } = await sb.from("execucoes_captura")
+    .select("status, iniciada_em, terminada_em, novas, mensagem_erro")
+    .neq("origem", "teste")
+    .order("iniciada_em", { ascending: false })
+    .limit(1);
+  if (error){ mostrarCaptura("", "Não consegui ler o diário da captura."); return; }
+  const u = data && data[0];
+  if (!u){ mostrarCaptura("", "Captura ainda sem registro no diário (começa na próxima execução)."); return; }
+  const agora = new Date(), ini = new Date(u.iniciada_em);
+  const quando = (diaBrasilia(ini) === diaBrasilia(agora) ? "às " : `em ${diaBrasilia(ini)} às `) + horaBrasilia(ini);
+  if (u.status === "falha"){ mostrarCaptura("falha", `A última captura falhou (${quando}). Veja o e-mail de alerta.`); return; }
+  if (u.status === "rodando"){
+    if (agora - ini > 15 * 60000) mostrarCaptura("falha", `A captura de ${quando} parece travada.`);
+    else mostrarCaptura("ok", `Captura rodando agora (começou ${quando}).`);
+    return;
+  }
+  const esperado = ultimoHorarioEsperado(agora);
+  if (esperado && ini.getTime() < esperado.getTime() - 5 * 60000){
+    mostrarCaptura("atencao", `Captura atrasada · última ${quando}, sem falhas`);
+    return;
+  }
+  const novas = u.novas ? ` · ${u.novas} nova(s)` : "";
+  mostrarCaptura("ok", `Captura em dia · última ${quando}, sem falhas${novas}`);
 }
 
 async function atualizarStatus(id, novoStatus){
