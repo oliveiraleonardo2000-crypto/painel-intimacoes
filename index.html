@@ -184,6 +184,36 @@
     .aba-cel[aria-current="page"] .pil{background:var(--marca-clara);} .aba-cel[aria-current="page"] .pil i{background:var(--marca);}
     .tela-login{margin:12px 0;}
   }
+  .btn .cu{display:none;}
+  /* ===== Ajuste fino do celular (v0.2.3) ===== */
+  @media (max-width: 760px){
+    .topo-cel{padding:14px 20px 6px;}
+    .conteudo{padding:8px 20px 28px;}
+    .tela{gap:16px;}
+    .cab{flex-wrap:nowrap;}
+    .cab h1{padding:0;}
+    #btnRecarregar{height:40px;width:40px;padding:0;font-size:0;flex:none;}
+    #btnRecarregar::before{content:"↻";font-size:18px;}
+    .captura{margin:0;}
+    .toolbar{margin:0;}
+    .tabs{gap:6px;}
+    .tab{height:40px;padding:0 14px;}
+    .contagem{margin:0 2px 10px;}
+    #lista{gap:10px;}
+    .item{padding:16px 16px 14px;gap:6px;}
+    .proc{font-size:12px;}
+    .acoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px;}
+    .acoes .btn{width:100%;height:42px;padding:0 8px;}
+    .btn .lg{display:none;} .btn .cu{display:inline;}
+    .data-hoje,.saudacao{padding:0;}
+    .aviso{margin:4px 2px 0;}
+    .cartao .t{font-size:13px;line-height:1.3;} .cartao .r{line-height:1.3;}
+    .cartoes{gap:10px;}
+  }
+  @media (max-width: 360px){
+    .topo-cel{padding:12px 16px 4px;} .conteudo{padding:6px 16px 24px;}
+    .tab{padding:0 12px;font-size:12.5px;}
+  }
   [hidden]{display:none !important;}
 </style>
 </head>
@@ -209,7 +239,7 @@
     <div id="navLateral"></div>
     <div class="usuario">
       <div class="avatar">LO</div>
-      <div><div style="font-weight:700">Leonardo</div><div class="sub">v0.2.2</div></div>
+      <div><div style="font-weight:700">Leonardo</div><div class="sub">v0.2.3</div></div>
       <button id="btnSair" class="btn peq">Sair</button>
     </div>
   </nav>
@@ -247,7 +277,7 @@
 
     <!-- Intimações -->
     <section id="telaPainel" class="tela" hidden>
-      <div class="cab"><h1>Intimações</h1></div>
+      <div class="cab"><h1>Intimações</h1><button id="btnRecarregar" class="btn peq" aria-label="Recarregar">Recarregar</button></div>
       <div id="captura" class="captura" role="status" style="margin:0"><span class="ponto"></span><span id="capturaTexto" class="capturaTexto">Conferindo a captura…</span></div>
       <div class="toolbar" style="margin:0">
         <div class="tabs">
@@ -255,7 +285,6 @@
           <button class="tab" data-status="lido">Lidas</button>
           <button class="tab" data-status="arquivado">Arquivadas</button>
         </div>
-        <button id="btnRecarregar" class="btn peq" aria-label="Recarregar">Recarregar</button>
       </div>
       <div id="msgPainel" class="msg erro" role="status"></div>
       <div>
@@ -387,6 +416,13 @@ function textoLegivel(bruto){
 
 const ROTULO = { 1: "Confirmada · OAB", 2: "Confirmada · processo ativo", 3: "Revisar" };
 
+// Botão com rótulo longo (computador) e curto (celular).
+function botao(cls, longo, curto){
+  const b = el("button", cls);
+  b.append(el("span", "lg", longo), el("span", "cu", curto || longo));
+  return b;
+}
+
 // Monta tudo com textContent: nenhum texto vindo da API é interpretado como HTML.
 function el(tag, cls, texto){
   const e = document.createElement(tag);
@@ -412,16 +448,16 @@ function renderizar(itens){
     const texto = el("p", "texto", textoLegivel(it.texto));
 
     const acoes = el("div", "acoes");
-    const ler = el("button", "btn primary peq", "Ler inteiro");
+    const ler = botao("btn primary peq", "Ler inteiro", "Ler");
     ler.addEventListener("click", () => {
       const aberto = card.classList.toggle("aberto");
-      ler.textContent = aberto ? "Recolher" : "Ler inteiro";
+      ler.replaceChildren(el("span", "lg", aberto ? "Recolher" : "Ler inteiro"), el("span", "cu", aberto ? "Recolher" : "Ler"));
     });
     acoes.append(ler);
-    const opcoes = [["lido","Marcar como lida"],["arquivado","Arquivar"],["novo","Voltar para novas"]];
-    for (const [st, rot] of opcoes){
+    const opcoes = [["lido","Marcar como lida","Lida"],["arquivado","Arquivar","Arquivar"],["novo","Voltar para novas","Nova"]];
+    for (const [st, rot, curto] of opcoes){
       if (st === statusAtual) continue;
-      const b = el("button", "btn peq", rot);
+      const b = botao("btn peq", rot, curto);
       b.addEventListener("click", () => atualizarStatus(it.id, st));
       acoes.append(b);
     }
@@ -506,8 +542,7 @@ async function carregarCaptura(){
     mostrarCaptura("atencao", `Captura atrasada · última ${quando}, sem falhas`);
     return;
   }
-  const novas = u.novas ? ` · ${u.novas} nova(s)` : "";
-  mostrarCaptura("ok", `Captura em dia · última ${quando}, sem falhas${novas}`);
+  mostrarCaptura("ok", `Captura em dia · última ${quando}, sem falhas`);
 }
 
 async function atualizarStatus(id, novoStatus){
