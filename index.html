@@ -92,7 +92,6 @@
   .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
   .vazio{color:var(--tinta-suave);padding:48px 0;text-align:center;font-weight:500;}
   .aviso{font-size:12px;color:var(--tinta-suave);margin:24px 4px 0;}
-  [hidden]{display:none !important;}
 
   /* ===== Celular ===== */
   @media (max-width: 640px){
@@ -114,21 +113,85 @@
     .login{margin-top:12px;}
     .folha.so-login{background:var(--superficie);padding:28px 22px;border-radius:24px;}
   }
+
+  /* ===== Estrutura do app (menu lateral / barra de abas) ===== */
+  .app{display:flex;min-height:100vh;}
+  .lateral{flex:0 0 248px;padding:24px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;}
+  .lateral .marca{padding:0 10px 28px;}
+  .nav-item{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 14px;border:0;border-radius:var(--raio-p);cursor:pointer;text-align:left;font-size:15px;font-weight:600;background:transparent;color:var(--tinta);}
+  .nav-item .rot{display:flex;align-items:center;gap:12px;}
+  .nav-item .bola{width:8px;height:8px;border-radius:99px;background:var(--tinta);}
+  .nav-item.bloq{color:#8D899E;} .nav-item.bloq .bola{background:#CFCBDD;}
+  .nav-item[aria-current="page"]{background:var(--superficie);font-weight:700;color:var(--tinta);box-shadow:0 4px 14px rgba(22,20,31,.07);}
+  .nav-item[aria-current="page"] .bola{background:var(--marca);}
+  .nav-item:hover:not([aria-current="page"]){background:rgba(255,255,255,.55);}
+  .nav-item .emb{font-size:11px;color:var(--tinta-suave);font-weight:600;}
+  .nav-item .num{font-size:12px;background:var(--marca);color:#fff;border-radius:var(--raio-pilula);padding:2px 9px;font-weight:700;}
+  .usuario{margin-top:auto;display:flex;align-items:center;gap:10px;padding:16px 10px 0;font-size:13px;line-height:1.3;}
+  .avatar{width:36px;height:36px;border-radius:99px;background:var(--marca-clara-2);color:var(--marca);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none;}
+  .usuario .sub{color:var(--tinta-suave);}
+  .usuario .btn{margin-left:auto;}
+  .conteudo{flex:1;min-width:0;padding:20px 20px 40px 8px;}
+  .conteudo .folha{min-height:calc(100vh - 60px);max-width:1100px;}
+  .topo-cel,.abas-cel{display:none;}
+  .tela{max-width:1040px;display:flex;flex-direction:column;gap:20px;}
+  .data-hoje{margin:0;color:var(--tinta-suave);font-size:15px;font-weight:500;}
+  .saudacao{font-size:40px;margin-top:4px;}
+  .cartoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+  .cartao{border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:22px;min-height:160px;background:var(--fundo);text-decoration:none;color:var(--tinta);}
+  .cartao .t{font-size:14px;font-weight:600;color:var(--tinta-suave);}
+  .cartao .n{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--tinta-apagada);}
+  .cartao .r{font-size:13px;font-weight:600;color:var(--tinta-suave);}
+  .cartao.destaque{background:var(--marca);color:#fff;cursor:pointer;border:0;text-align:left;font:inherit;}
+  .cartao.destaque .t{color:#fff;opacity:.85;} .cartao.destaque .n,.cartao.destaque .r{color:#fff;}
+  .cartao.destaque:hover{background:var(--marca-escura);}
+  .semaf{display:flex;gap:6px;padding-bottom:8px;} .semaf span{width:12px;height:12px;border-radius:99px;}
+  .h2{margin:8px 0 0;font-size:18px;font-weight:700;}
+  .recente{display:flex;align-items:center;gap:16px;padding:14px 4px;border-bottom:1px solid var(--borda);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;}
+  .recente .trib{width:44px;height:44px;border-radius:14px;background:var(--marca-clara);color:var(--marca);font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;text-align:center;line-height:1.1;}
+  .recente .meio{flex:1;min-width:0;} .recente .meio b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .recente .meio span{display:block;font-family:var(--fonte-mono);font-size:12px;color:var(--tinta-suave);margin-top:2px;}
+  .recente .q{font-size:13px;color:var(--tinta-suave);font-weight:600;white-space:nowrap;}
+  .breve{border-radius:var(--raio-g);background:var(--fundo);padding:36px;display:flex;flex-direction:column;gap:14px;max-width:720px;}
+  .breve .fase{align-self:flex-start;font-size:12px;font-weight:800;background:var(--tinta);color:#fff;border-radius:var(--raio-pilula);padding:5px 12px;}
+  .breve p{margin:0;font-size:18px;line-height:1.5;font-weight:500;}
+  .faixas{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .faixa{display:flex;gap:8px;align-items:center;border-radius:var(--raio-pilula);padding:8px 14px;font-size:13px;font-weight:700;}
+  .faixa::before{content:"";width:10px;height:10px;border-radius:99px;background:currentColor;}
+  .tela-login{max-width:480px;margin:40px auto;}
+  @media (max-width: 900px){
+    .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));} .cartoes .destaque{grid-column:1/-1;}
+  }
+  @media (max-width: 760px){
+    .app{display:block;padding-bottom:84px;}
+    .lateral{display:none;}
+    .topo-cel{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 8px;}
+    .conteudo{padding:4px 14px 24px;}
+    .conteudo .folha{min-height:0;}
+    .saudacao{font-size:30px;}
+    .data-hoje{font-size:14px;padding:0 4px;}
+    .cartao{background:var(--superficie);min-height:0;padding:16px;gap:10px;border-radius:20px;}
+    .cartao .n{font-size:32px;} .cartao .r{font-size:11px;}
+    .cartao.destaque{padding:22px;flex-direction:row;justify-content:space-between;align-items:flex-end;}
+    .cartao.destaque .n{font-size:52px;margin-top:10px;}
+    .recente{background:var(--superficie);border-radius:18px;border:0;padding:14px;margin-bottom:8px;}
+    .breve{background:var(--superficie);padding:24px;border-radius:24px;} .breve p{font-size:16px;}
+    .abas-cel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;background:var(--superficie);border-top:1px solid var(--borda);padding:8px 8px calc(10px + env(safe-area-inset-bottom));z-index:10;}
+    .aba-cel{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:52px;border:0;background:transparent;cursor:pointer;font-size:11px;font-weight:600;color:var(--tinta-suave);}
+    .aba-cel .pil{width:44px;height:28px;border-radius:var(--raio-pilula);display:flex;align-items:center;justify-content:center;}
+    .aba-cel .pil i{width:9px;height:9px;border-radius:99px;background:var(--tinta-apagada);}
+    .aba-cel[aria-current="page"]{color:var(--tinta);font-weight:700;}
+    .aba-cel[aria-current="page"] .pil{background:var(--marca-clara);} .aba-cel[aria-current="page"] .pil i{background:var(--marca);}
+    .tela-login{margin:12px 0;}
+  }
+  [hidden]{display:none !important;}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="topo">
-    <div class="marca">
-      <div class="marca-icone"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="5" cy="9" r="3" fill="#7CF2B4"/><circle cx="13" cy="9" r="3" fill="#FFFFFF" opacity=".55"/></svg></div>
-      escritório
-    </div>
-    <button id="btnSair" class="btn peq" hidden>Sair</button>
-  </header>
-
-  <main id="folha" class="folha">
-  <!-- Tela de login -->
-  <form id="telaLogin" class="login" hidden>
+<!-- Tela de login (fora do app) -->
+<div id="telaLogin" class="tela-login" hidden>
+  <div class="marca" style="padding:0 4px 20px"><div class="marca-icone"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="5" cy="9" r="3" fill="#7CF2B4"/><circle cx="13" cy="9" r="3" fill="#FFFFFF" opacity=".55"/></svg></div>escritório</div>
+  <form id="formLogin" class="folha login" style="max-width:none;margin:0">
     <h1>Entrar</h1>
     <p>Intimações capturadas do DJEN.</p>
     <label for="email">E-mail</label>
@@ -138,25 +201,88 @@
     <button class="btn primary" type="submit">Entrar</button>
     <div id="msgLogin" class="msg erro" role="status"></div>
   </form>
+</div>
 
-  <!-- Painel -->
-  <div id="telaPainel" hidden>
-    <div class="cab"><h1>Intimações</h1></div>
-    <div id="captura" class="captura" role="status"><span class="ponto"></span><span id="capturaTexto">Conferindo a captura…</span></div>
-    <div class="toolbar">
-      <div class="tabs" role="tablist">
-        <button class="tab active" data-status="novo">Novas</button>
-        <button class="tab" data-status="lido">Lidas</button>
-        <button class="tab" data-status="arquivado">Arquivadas</button>
-      </div>
-      <button id="btnRecarregar" class="btn peq" aria-label="Recarregar">Recarregar</button>
+<div id="telaApp" class="app" hidden>
+  <nav class="lateral" aria-label="Módulos">
+    <div class="marca"><div class="marca-icone"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="5" cy="9" r="3" fill="#7CF2B4"/><circle cx="13" cy="9" r="3" fill="#FFFFFF" opacity=".55"/></svg></div>escritório</div>
+    <div id="navLateral"></div>
+    <div class="usuario">
+      <div class="avatar">LO</div>
+      <div><div style="font-weight:700">Leonardo</div><div class="sub">v0.2.2</div></div>
+      <button id="btnSair" class="btn peq">Sair</button>
     </div>
-    <div id="msgPainel" class="msg erro" role="status"></div>
-    <div id="contagem" class="contagem"></div>
-    <div id="lista"></div>
-    <p class="aviso">Ferramenta de apoio. Não substitui a consulta oficial ao DJEN.</p>
+  </nav>
+
+  <header class="topo-cel">
+    <div class="marca"><div class="marca-icone"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="5" cy="9" r="3" fill="#7CF2B4"/><circle cx="13" cy="9" r="3" fill="#FFFFFF" opacity=".55"/></svg></div>escritório</div>
+    <button id="btnSairCel" class="btn peq">Sair</button>
+  </header>
+
+  <main class="conteudo">
+  <div id="folha" class="folha">
+
+    <!-- Início -->
+    <section id="telaInicio" class="tela" hidden>
+      <div>
+        <p id="dataHoje" class="data-hoje"></p>
+        <h1 id="saudacao" class="saudacao"></h1>
+      </div>
+      <div class="captura" role="status" style="margin:0"><span class="ponto"></span><span class="capturaTexto">Conferindo a captura…</span></div>
+      <div class="cartoes">
+        <button type="button" class="cartao destaque" data-ir="intimacoes">
+          <span style="display:flex;flex-direction:column;gap:22px"><span class="t">Intimações novas</span><span id="numNovas" class="n">–</span></span>
+          <span class="r">Abrir intimações →</span>
+        </button>
+        <div class="cartao"><span class="t">Prazos nesta semana</span><span class="n">—</span><span class="r">Agenda chega na v0.6.0</span></div>
+        <div class="cartao"><span class="t">Processos sem consulta</span>
+          <span style="display:flex;gap:10px;align-items:flex-end"><span class="n">—</span><span class="semaf"><span style="background:var(--verde)"></span><span style="background:var(--amarelo)"></span><span style="background:var(--vermelho)"></span></span></span>
+          <span class="r">Semáforo chega na v0.5.0</span></div>
+      </div>
+      <div>
+        <h2 class="h2" style="margin-bottom:8px">Chegou por último</h2>
+        <div id="recentes"></div>
+      </div>
+    </section>
+
+    <!-- Intimações -->
+    <section id="telaPainel" class="tela" hidden>
+      <div class="cab"><h1>Intimações</h1></div>
+      <div id="captura" class="captura" role="status" style="margin:0"><span class="ponto"></span><span id="capturaTexto" class="capturaTexto">Conferindo a captura…</span></div>
+      <div class="toolbar" style="margin:0">
+        <div class="tabs">
+          <button class="tab active" data-status="novo">Novas</button>
+          <button class="tab" data-status="lido">Lidas</button>
+          <button class="tab" data-status="arquivado">Arquivadas</button>
+        </div>
+        <button id="btnRecarregar" class="btn peq" aria-label="Recarregar">Recarregar</button>
+      </div>
+      <div id="msgPainel" class="msg erro" role="status"></div>
+      <div>
+        <div id="contagem" class="contagem" style="margin-top:0"></div>
+        <div id="lista"></div>
+      </div>
+      <p class="aviso" style="margin-top:0">Ferramenta de apoio. Não substitui a consulta oficial ao DJEN.</p>
+    </section>
+
+    <!-- Módulos que ainda vão chegar -->
+    <section id="telaBreve" class="tela" hidden>
+      <h1 id="breveTitulo"></h1>
+      <div class="breve">
+        <span id="breveFase" class="fase"></span>
+        <p id="breveTexto"></p>
+        <div id="breveSemaforo" class="faixas" hidden>
+          <span class="faixa" style="background:var(--verde-fundo);color:var(--verde-texto)">até 15 dias</span>
+          <span class="faixa" style="background:var(--amarelo-fundo);color:var(--amarelo-texto)">15 a 30 dias</span>
+          <span class="faixa" style="background:var(--vermelho-fundo);color:var(--vermelho-texto)">mais de 30 dias</span>
+        </div>
+      </div>
+    </section>
+
   </div>
   </main>
+
+  <nav class="abas-cel" id="navCel" aria-label="Módulos"></nav>
 </div>
 
 <script>
@@ -185,17 +311,15 @@ async function iniciar(){
 }
 
 function abrirLogin(){
-  $("folha").classList.add("so-login");
-  $("telaLogin").hidden = false; $("telaPainel").hidden = true; $("btnSair").hidden = true;
+  $("telaLogin").hidden = false; $("telaApp").hidden = true;
 }
 
 function abrirPainel(){
-  $("folha").classList.remove("so-login");
-  $("telaLogin").hidden = true; $("telaPainel").hidden = false; $("btnSair").hidden = false;
-  carregar();
+  $("telaLogin").hidden = true; $("telaApp").hidden = false;
+  irPara(location.hash.slice(1) || "inicio");
 }
 
-$("telaLogin").addEventListener("submit", async (e) => {
+$("formLogin").addEventListener("submit", async (e) => {
   e.preventDefault();
   mostrarMsg($("msgLogin"), "Entrando...");
   let error;
@@ -218,7 +342,7 @@ $("telaLogin").addEventListener("submit", async (e) => {
   else { $("senha").value = ""; abrirPainel(); }
 });
 
-$("btnSair").addEventListener("click", async () => { await sb.auth.signOut(); abrirLogin(); });
+for (const b of [$("btnSair"), $("btnSairCel")]) b.addEventListener("click", async () => { await sb.auth.signOut(); abrirLogin(); });
 $("btnRecarregar").addEventListener("click", carregar);
 
 document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
@@ -329,6 +453,9 @@ async function contarNovas(){
     .select("id", { count: "exact", head: true }).eq("status", "novo");
   const aba = document.querySelector('.tab[data-status="novo"]');
   aba.textContent = (!error && count) ? `Novas · ${count}` : "Novas";
+  totalNovas = error ? null : count;
+  $("numNovas").textContent = error ? "–" : String(count || 0);
+  montarNavegacao();
 }
 
 // ---- Indicador "captura em dia" (lê o diário execucoes_captura, v0.2.0) ----
@@ -354,8 +481,8 @@ function ultimoHorarioEsperado(agora){
   return null;
 }
 function mostrarCaptura(classe, texto){
-  $("captura").className = "captura " + classe;
-  $("capturaTexto").textContent = texto;
+  document.querySelectorAll(".captura").forEach(c => c.className = "captura " + classe);
+  document.querySelectorAll(".capturaTexto").forEach(t => t.textContent = texto);
 }
 async function carregarCaptura(){
   const { data, error } = await sb.from("execucoes_captura")
@@ -387,6 +514,94 @@ async function atualizarStatus(id, novoStatus){
   const { error } = await sb.from("comunicacoes").update({ status: novoStatus }).eq("id", id);
   if (error) mostrarMsg($("msgPainel"), "Erro ao atualizar: " + error.message);
   else carregar();
+}
+
+
+// ---- Navegação (v0.2.2): Início, Intimações e módulos "em breve" ----
+let totalNovas = null, telaAtual = "inicio";
+const MODULOS = [
+  { id: "inicio", label: "Início" },
+  { id: "intimacoes", label: "Intimações" },
+  { id: "processos", label: "Processos", breve: true, semaforo: true, fase: "Fase 3 · v0.5.0", texto: "Seus processos e clientes num lugar só, importados do Control Jus, com o semáforo dizendo quais estão há tempo demais sem consulta." },
+  { id: "agenda", label: "Agenda", breve: true, fase: "Fase 4 · v0.6.0", texto: "Prazos, audiências e diligências numa agenda só, criados com um clique a partir da intimação." },
+  { id: "financeiro", label: "Financeiro", breve: true, fase: "Fase 6 · v1.1.0", texto: "Honorários, parcelas, quem está devendo e quanto cada processo custa." },
+  { id: "whatsapp", label: "WhatsApp", breve: true, fase: "Fases 8–9 · v1.3.0+", texto: "Conversas ligadas aos clientes e processos, com triagem por IA e você aprovando o que sai." },
+  { id: "config", label: "Configurações", breve: true, fase: "Fase 1 · v0.3.0", texto: "OABs monitoradas, e-mails de aviso, horários e limites do semáforo." },
+  { id: "mais", label: "Mais", breve: true, soCelular: true, fase: "Financeiro, WhatsApp e Configurações", texto: "O que não cabe na barra de baixo fica aqui: Financeiro (v1.1.0), WhatsApp (v1.3.0+) e Configurações (v0.3.0)." },
+];
+const NO_CELULAR = ["inicio", "intimacoes", "processos", "agenda", "mais"];
+
+function montarNavegacao(){
+  const lat = $("navLateral"); lat.replaceChildren();
+  for (const m of MODULOS.filter(m => !m.soCelular)){
+    const b = el("button", "nav-item" + (m.breve ? " bloq" : ""));
+    b.type = "button";
+    if (m.id === telaAtual) b.setAttribute("aria-current", "page");
+    const rot = el("span", "rot"); rot.append(el("i", "bola"), document.createTextNode(m.label));
+    b.append(rot);
+    if (m.id === "intimacoes" && totalNovas) b.append(el("span", "num", String(totalNovas)));
+    if (m.breve) b.append(el("span", "emb", "em breve"));
+    b.addEventListener("click", () => irPara(m.id));
+    lat.append(b);
+  }
+  const cel = $("navCel"); cel.replaceChildren();
+  const atualCel = NO_CELULAR.includes(telaAtual) ? telaAtual : "mais";
+  for (const id of NO_CELULAR){
+    const m = MODULOS.find(x => x.id === id);
+    const b = el("button", "aba-cel"); b.type = "button";
+    if (id === atualCel) b.setAttribute("aria-current", "page");
+    const pil = el("span", "pil"); pil.append(el("i"));
+    b.append(pil, el("span", null, m.label));
+    b.addEventListener("click", () => irPara(id));
+    cel.append(b);
+  }
+}
+
+function irPara(id){
+  const m = MODULOS.find(x => x.id === id) || MODULOS[0];
+  telaAtual = m.id;
+  if (location.hash.slice(1) !== m.id) history.replaceState(null, "", "#" + m.id);
+  $("telaInicio").hidden = m.id !== "inicio";
+  $("telaPainel").hidden = m.id !== "intimacoes";
+  $("telaBreve").hidden = !m.breve;
+  if (m.breve){
+    $("breveTitulo").textContent = m.label;
+    $("breveFase").textContent = m.fase;
+    $("breveTexto").textContent = m.texto;
+    $("breveSemaforo").hidden = !m.semaforo;
+  }
+  montarNavegacao();
+  window.scrollTo(0, 0);
+  if (m.id === "inicio") carregarInicio();
+  if (m.id === "intimacoes") carregar();
+}
+
+document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => irPara(b.dataset.ir)));
+
+async function carregarInicio(){
+  const agora = new Date();
+  const hoje = agora.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "long", day: "numeric", month: "long" });
+  $("dataHoje").textContent = hoje.charAt(0).toUpperCase() + hoje.slice(1);
+  const h = Number(agora.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", hour12: false }));
+  $("saudacao").textContent = (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + ", Leonardo.";
+  carregarCaptura();
+  contarNovas();
+  const { data, error } = await sb.from("comunicacoes")
+    .select("id, numero_processo, tribunal, orgao, data_disponibilizacao")
+    .eq("status", "novo")
+    .order("data_disponibilizacao", { ascending: false })
+    .limit(3);
+  const box = $("recentes"); box.replaceChildren();
+  if (error){ box.append(el("p", "vazio", "Não consegui carregar as intimações.")); return; }
+  if (!data.length){ box.append(el("p", "vazio", "Nenhuma intimação nova. Tudo em dia.")); return; }
+  for (const it of data){
+    const b = el("button", "recente"); b.type = "button";
+    const meio = el("span", "meio");
+    meio.append(el("b", null, it.orgao || "Órgão não informado"), el("span", null, it.numero_processo || "sem número"));
+    b.append(el("span", "trib", it.tribunal || "?"), meio, el("span", "q", dataCurta(it.data_disponibilizacao)));
+    b.addEventListener("click", () => irPara("intimacoes"));
+    box.append(b);
+  }
 }
 
 iniciar();
