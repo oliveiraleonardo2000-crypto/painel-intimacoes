@@ -4,11 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#F4F3F8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QanzhsEr1LC/1Bhzo/OWfnSsovcebebuKcG4Z2SV7uM=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://nxoalbsureuhuburyrsv.supabase.co wss://nxoalbsureuhuburyrsv.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
 <title>Intimações · escritório</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Versão FIXA da biblioteca + selo de integridade (SRI): se o CDN entregar outro arquivo, o navegador recusa. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <style>
   /* ===== Identidade visual v2 (reaproveitar no app da Fase 2) ===== */
   :root{
@@ -246,7 +248,7 @@
     <div id="navLateral"></div>
     <div class="usuario">
       <div class="avatar">LO</div>
-      <div><div style="font-weight:700">Leonardo</div><div class="sub">v0.2.4</div></div>
+      <div><div style="font-weight:700">Leonardo</div><div class="sub">v0.3.2</div></div>
       <button id="btnSair" class="btn peq">Sair</button>
     </div>
   </nav>
